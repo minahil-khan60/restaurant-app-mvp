@@ -1,25 +1,33 @@
 import 'react-native-gesture-handler';
 import React from 'react';
 import { StatusBar } from 'expo-status-bar';
+
 import {
   NavigationContainer,
   DarkTheme,
   DefaultTheme,
 } from '@react-navigation/native';
+
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
+// Screens
 import LoginScreen from './src/screens/LoginScreen';
 import MenuScreen from './src/screens/MenuScreen';
 import CartScreen from './src/screens/CartScreen';
+import CheckoutScreen from './src/screens/CheckoutScreen';
 import DashboardScreen from './src/screens/DashboardScreen';
 import OrdersScreen from './src/screens/OrdersScreen';
 import OrderHistoryScreen from './src/screens/OrderHistoryScreen';
 import ReservationScreen from './src/screens/ReservationScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 
+// Contexts
 import { CartProvider } from './src/context/CartContext';
 import { OrderProvider } from './src/context/OrderContext';
-import { ThemeProvider, useTheme } from './src/context/ThemeContext';
+import {
+  ThemeProvider,
+  useTheme,
+} from './src/context/ThemeContext';
 import { ProfileProvider } from './src/context/ProfileContext';
 
 const Stack = createNativeStackNavigator();
@@ -31,7 +39,6 @@ const COLORS = {
   white: '#FFFFFF',
   darkCard: '#242424',
   darkText: '#25211E',
-  grey: '#DDDDDD',
 };
 
 function AppNavigator() {
@@ -108,6 +115,12 @@ function AppNavigator() {
           name="Cart"
           component={CartScreen}
           options={{ title: 'My Cart' }}
+        />
+
+        <Stack.Screen
+          name="Checkout"
+          component={CheckoutScreen}
+          options={{ title: 'Checkout' }}
         />
 
         <Stack.Screen

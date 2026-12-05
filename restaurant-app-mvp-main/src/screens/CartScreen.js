@@ -9,8 +9,9 @@ import {
 } from 'react-native';
 
 import { useCart } from '../context/CartContext';
-import { useOrders } from '../context/OrderContext';
 import { useTheme } from '../context/ThemeContext';
+
+const ORANGE = '#F47721';
 
 export default function CartScreen({ navigation }) {
   const {
@@ -21,45 +22,25 @@ export default function CartScreen({ navigation }) {
     totalPrice,
   } = useCart();
 
-  const { addOrder } = useOrders();
   const { isDarkMode } = useTheme();
 
   const colors = {
-    background: isDarkMode ? '#121212' : '#F7F7F7',
-    card: isDarkMode ? '#242424' : '#FFFFFF',
-    text: isDarkMode ? '#FFFFFF' : '#222222',
-    secondary: isDarkMode ? '#BBBBBB' : '#666666',
-    subtotal: isDarkMode ? '#DDDDDD' : '#333333',
-    removeBackground: isDarkMode ? '#4A2424' : '#FFE5E5',
-    removeText: isDarkMode ? '#FF7777' : '#D00000',
-    border: isDarkMode ? '#383838' : '#EEEEEE',
-    quantityBackground: isDarkMode ? '#333333' : '#EEEEEE',
-    orange: '#E85D04',
+    bg: isDarkMode ? '#121212' : '#FFF8F0',
+    card: isDarkMode ? '#222222' : '#FFFFFF',
+    text: isDarkMode ? '#FFFFFF' : '#29231F',
+    muted: isDarkMode ? '#BBBBBB' : '#817970',
+    border: isDarkMode ? '#383838' : '#F0E6DC',
   };
 
   const styles = getStyles(colors);
 
   const placeOrder = () => {
-    if (cartItems.length === 0) {
-      Alert.alert('Empty Cart', 'Please add food items first.');
+    if (!cartItems.length) {
+      Alert.alert('Empty Cart', 'Please add food first.');
       return;
     }
 
-    addOrder(cartItems, totalPrice);
-
-    Alert.alert(
-      'Order Placed!',
-      'Your order has been placed successfully.',
-      [
-        {
-          text: 'OK',
-          onPress: () => {
-            clearCart();
-            navigation.navigate('Menu');
-          },
-        },
-      ]
-    );
+    navigation.navigate('Checkout');
   };
 
   const renderItem = ({ item }) => (
@@ -72,8 +53,7 @@ export default function CartScreen({ navigation }) {
         </Text>
 
         <Text style={styles.subtotal}>
-          Subtotal: Rs.{' '}
-          {(Number(item.price) * item.quantity).toFixed(2)}
+          Subtotal: Rs. {(Number(item.price) * item.quantity).toFixed(2)}
         </Text>
 
         <View style={styles.quantityRow}>
@@ -81,7 +61,7 @@ export default function CartScreen({ navigation }) {
             style={styles.quantityButton}
             onPress={() => changeQuantity(item.id, -1)}
           >
-            <Text style={styles.quantityButtonText}>−</Text>
+            <Text style={styles.quantityText}>−</Text>
           </TouchableOpacity>
 
           <Text style={styles.quantity}>{item.quantity}</Text>
@@ -90,7 +70,7 @@ export default function CartScreen({ navigation }) {
             style={styles.quantityButton}
             onPress={() => changeQuantity(item.id, 1)}
           >
-            <Text style={styles.quantityButtonText}>+</Text>
+            <Text style={styles.quantityText}>+</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -109,20 +89,16 @@ export default function CartScreen({ navigation }) {
       {cartItems.length === 0 ? (
         <View style={styles.emptyContainer}>
           <Text style={styles.emptyEmoji}>🛒</Text>
-
-          <Text style={styles.emptyTitle}>
-            Your Cart is Empty
-          </Text>
-
-          <Text style={styles.emptyText}>
-            Add your favourite food from the menu.
+          <Text style={styles.emptyTitle}>Your Cart is Empty</Text>
+          <Text style={styles.emptyDescription}>
+            Your favourite food is waiting for you!
           </Text>
 
           <TouchableOpacity
-            style={styles.menuButton}
+            style={styles.primaryButton}
             onPress={() => navigation.navigate('Menu')}
           >
-            <Text style={styles.buttonText}>Go to Menu</Text>
+            <Text style={styles.buttonText}>Explore Menu →</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -130,22 +106,44 @@ export default function CartScreen({ navigation }) {
           <FlatList
             data={cartItems}
             renderItem={renderItem}
-            keyExtractor={(item) => item.id.toString()}
+            keyExtractor={item => String(item.id)}
             contentContainerStyle={styles.list}
+            ListHeaderComponent={
+              <View style={styles.header}>
+                <Text style={styles.heading}>My Cart 🛒</Text>
+                <Text style={styles.subheading}>
+                  Review your delicious choices
+                </Text>
+              </View>
+            }
           />
 
           <View style={styles.footer}>
-            <Text style={styles.totalLabel}>Total Bill</Text>
+            <Text style={styles.summaryTitle}>Order Summary</Text>
 
-            <Text style={styles.totalPrice}>
-              Rs. {Number(totalPrice).toFixed(2)}
-            </Text>
+            <View style={styles.totalRow}>
+              <Text style={styles.totalLabel}>Total Items</Text>
+              <Text style={styles.totalValue}>
+                {cartItems.reduce((sum, item) => sum + item.quantity, 0)}
+              </Text>
+            </View>
+
+            <View style={styles.divider} />
+
+            <View style={styles.totalRow}>
+              <Text style={styles.totalLabel}>Total Bill</Text>
+              <Text style={styles.totalPrice}>
+                Rs. {Number(totalPrice).toFixed(2)}
+              </Text>
+            </View>
 
             <TouchableOpacity
               style={styles.orderButton}
               onPress={placeOrder}
             >
-              <Text style={styles.buttonText}>Place Order</Text>
+              <Text style={styles.buttonText}>
+                Proceed to Checkout →
+              </Text>
             </TouchableOpacity>
 
             <TouchableOpacity
@@ -153,10 +151,10 @@ export default function CartScreen({ navigation }) {
               onPress={() =>
                 Alert.alert(
                   'Clear Cart',
-                  'Are you sure you want to remove all items?',
+                  'Remove all items from your cart?',
                   [
                     { text: 'Cancel', style: 'cancel' },
-                    { text: 'Clear', onPress: clearCart },
+                    { text: 'Yes, Clear', onPress: clearCart },
                   ]
                 )
               }
@@ -170,148 +168,176 @@ export default function CartScreen({ navigation }) {
   );
 }
 
-const getStyles = (colors) =>
-  StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: colors.background,
-    },
-    list: {
-      padding: 15,
-      paddingBottom: 10,
-    },
-    itemCard: {
-      backgroundColor: colors.card,
-      padding: 15,
-      marginBottom: 12,
-      borderRadius: 12,
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'center',
-      elevation: 2,
-      borderWidth: 1,
-      borderColor: colors.border,
-    },
-    itemInfo: {
-      flex: 1,
-    },
-    itemName: {
-      color: colors.text,
-      fontSize: 18,
-      fontWeight: 'bold',
-      marginBottom: 6,
-    },
-    price: {
-      color: colors.secondary,
-      fontSize: 14,
-    },
-    subtotal: {
-      color: colors.subtotal,
-      fontSize: 15,
-      fontWeight: '600',
-      marginTop: 5,
-    },
-    quantityRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      marginTop: 10,
-    },
-    quantityButton: {
-      backgroundColor: colors.orange,
-      width: 32,
-      height: 32,
-      borderRadius: 8,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    quantityButtonText: {
-      color: '#FFFFFF',
-      fontSize: 22,
-      fontWeight: 'bold',
-    },
-    quantity: {
-      color: colors.text,
-      fontSize: 17,
-      fontWeight: 'bold',
-      marginHorizontal: 15,
-    },
-    removeButton: {
-      backgroundColor: colors.removeBackground,
-      paddingVertical: 8,
-      paddingHorizontal: 10,
-      borderRadius: 8,
-      marginLeft: 8,
-    },
-    removeText: {
-      color: colors.removeText,
-      fontWeight: 'bold',
-      fontSize: 12,
-    },
-    footer: {
-      backgroundColor: colors.card,
-      padding: 20,
-      borderTopLeftRadius: 18,
-      borderTopRightRadius: 18,
-      borderTopWidth: 1,
-      borderTopColor: colors.border,
-      elevation: 5,
-    },
-    totalLabel: {
-      color: colors.secondary,
-      fontSize: 16,
-    },
-    totalPrice: {
-      color: colors.orange,
-      fontSize: 26,
-      fontWeight: 'bold',
-      marginTop: 5,
-      marginBottom: 15,
-    },
-    orderButton: {
-      backgroundColor: colors.orange,
-      padding: 15,
-      borderRadius: 10,
-      alignItems: 'center',
-    },
-    buttonText: {
-      color: '#FFFFFF',
-      fontSize: 16,
-      fontWeight: 'bold',
-    },
-    clearButton: {
-      alignItems: 'center',
-      padding: 12,
-      marginTop: 5,
-    },
-    clearText: {
-      color: colors.removeText,
-      fontWeight: 'bold',
-    },
-    emptyContainer: {
-      flex: 1,
-      alignItems: 'center',
-      justifyContent: 'center',
-      padding: 25,
-    },
-    emptyEmoji: {
-      fontSize: 55,
-      marginBottom: 15,
-    },
-    emptyTitle: {
-      color: colors.text,
-      fontSize: 22,
-      fontWeight: 'bold',
-      marginBottom: 8,
-    },
-    emptyText: {
-      color: colors.secondary,
-      textAlign: 'center',
-      marginBottom: 20,
-    },
-    menuButton: {
-      backgroundColor: colors.orange,
-      paddingVertical: 13,
-      paddingHorizontal: 25,
-      borderRadius: 10,
-    },
-  });
+const getStyles = colors => StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: colors.bg,
+  },
+  list: {
+    padding: 17,
+    paddingBottom: 10,
+  },
+  header: {
+    marginBottom: 20,
+  },
+  heading: {
+    color: colors.text,
+    fontSize: 28,
+    fontWeight: '900',
+  },
+  subheading: {
+    color: colors.muted,
+    fontSize: 13,
+    marginTop: 5,
+  },
+  itemCard: {
+    backgroundColor: colors.card,
+    padding: 17,
+    borderRadius: 18,
+    marginBottom: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.border,
+    elevation: 2,
+  },
+  itemInfo: {
+    flex: 1,
+  },
+  itemName: {
+    color: colors.text,
+    fontSize: 18,
+    fontWeight: '900',
+    marginBottom: 6,
+  },
+  price: {
+    color: colors.muted,
+    fontSize: 12,
+  },
+  subtotal: {
+    color: ORANGE,
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginTop: 6,
+  },
+  quantityRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 13,
+  },
+  quantityButton: {
+    backgroundColor: ORANGE,
+    width: 32,
+    height: 32,
+    borderRadius: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  quantityText: {
+    color: '#FFFFFF',
+    fontSize: 22,
+    fontWeight: 'bold',
+  },
+  quantity: {
+    color: colors.text,
+    fontWeight: 'bold',
+    fontSize: 17,
+    marginHorizontal: 17,
+  },
+  removeButton: {
+    backgroundColor: '#FFE8E2',
+    padding: 9,
+    borderRadius: 9,
+    marginLeft: 8,
+  },
+  removeText: {
+    color: '#D94B42',
+    fontWeight: 'bold',
+    fontSize: 11,
+  },
+  footer: {
+    backgroundColor: colors.card,
+    padding: 20,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  summaryTitle: {
+    color: colors.text,
+    fontSize: 17,
+    fontWeight: '900',
+    marginBottom: 15,
+  },
+  totalRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginVertical: 7,
+  },
+  totalLabel: {
+    color: colors.muted,
+    fontSize: 14,
+  },
+  totalValue: {
+    color: colors.text,
+    fontWeight: 'bold',
+  },
+  totalPrice: {
+    color: ORANGE,
+    fontSize: 23,
+    fontWeight: '900',
+  },
+  divider: {
+    height: 1,
+    backgroundColor: colors.border,
+    marginVertical: 10,
+  },
+  orderButton: {
+    backgroundColor: ORANGE,
+    padding: 16,
+    borderRadius: 14,
+    alignItems: 'center',
+    marginTop: 15,
+  },
+  buttonText: {
+    color: '#FFFFFF',
+    fontWeight: '900',
+    fontSize: 15,
+  },
+  clearButton: {
+    alignItems: 'center',
+    padding: 12,
+  },
+  clearText: {
+    color: '#E05252',
+    fontWeight: 'bold',
+  },
+  emptyContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 25,
+  },
+  emptyEmoji: {
+    fontSize: 65,
+    marginBottom: 15,
+  },
+  emptyTitle: {
+    color: colors.text,
+    fontSize: 23,
+    fontWeight: '900',
+  },
+  emptyDescription: {
+    color: colors.muted,
+    marginTop: 8,
+    marginBottom: 22,
+    textAlign: 'center',
+  },
+  primaryButton: {
+    backgroundColor: ORANGE,
+    paddingHorizontal: 27,
+    paddingVertical: 14,
+    borderRadius: 13,
+  },
+});

@@ -12,6 +12,8 @@ import {
 import useReservation from '../hooks/useReservation';
 import { useTheme } from '../context/ThemeContext';
 
+const ORANGE = '#F47721';
+
 export default function ReservationScreen() {
   const {
     selectedDate,
@@ -36,17 +38,17 @@ export default function ReservationScreen() {
   const { isDarkMode } = useTheme();
 
   const colors = {
-    background: isDarkMode ? '#121212' : '#F5F5F5',
-    card: isDarkMode ? '#242424' : '#FFFFFF',
+    background: isDarkMode ? '#121212' : '#FFF8F0',
+    card: isDarkMode ? '#222222' : '#FFFFFF',
     input: isDarkMode ? '#303030' : '#FFFFFF',
-    text: isDarkMode ? '#FFFFFF' : '#222222',
-    secondary: isDarkMode ? '#BBBBBB' : '#666666',
-    border: isDarkMode ? '#484848' : '#CCCCCC',
-    option: isDarkMode ? '#383838' : '#E0E0E0',
-    green: '#16834A',
-    warning: '#FF6B6B',
+    text: isDarkMode ? '#FFFFFF' : '#292929',
+    secondary: isDarkMode ? '#BBBBBB' : '#777777',
+    border: isDarkMode ? '#444444' : '#F0E0D2',
+    option: isDarkMode ? '#303030' : '#FFF0E3',
+    selectedText: '#FFFFFF',
+    warning: '#E09A24',
     cancelBackground: isDarkMode ? '#442626' : '#FCE8E8',
-    cancelText: '#FF6B6B',
+    cancelText: '#E05252',
   };
 
   const styles = getStyles(colors);
@@ -55,8 +57,23 @@ export default function ReservationScreen() {
     const result = createReservation();
 
     Alert.alert(
-      result.success ? 'Success' : 'Reservation Error',
+      result.success ? 'Reservation Confirmed!' : 'Reservation Error',
       result.message
+    );
+  };
+
+  const handleCancel = (id) => {
+    Alert.alert(
+      'Cancel Reservation',
+      'Do you want to cancel this booking?',
+      [
+        { text: 'No', style: 'cancel' },
+        {
+          text: 'Yes, Cancel',
+          style: 'destructive',
+          onPress: () => cancelReservation(id),
+        },
+      ]
     );
   };
 
@@ -66,159 +83,173 @@ export default function ReservationScreen() {
       contentContainerStyle={styles.content}
       keyboardShouldPersistTaps="handled"
     >
-      <Text style={styles.heading}>Reserve Your Table</Text>
-
-      <Text style={styles.label}>Date (YYYY-MM-DD)</Text>
-      <TextInput
-        style={styles.input}
-        value={selectedDate}
-        onChangeText={(value) => {
-          setSelectedDate(value);
-          setTimeSlot('');
-          setTable('');
-        }}
-        placeholder="2026-12-25"
-        placeholderTextColor={colors.secondary}
-      />
-
-      <Text style={styles.label}>Number of Guests (1–12)</Text>
-      <TextInput
-        style={styles.input}
-        value={String(partySize)}
-        onChangeText={(value) => {
-          setPartySize(value);
-          setTable('');
-        }}
-        keyboardType="number-pad"
-        placeholder="Enter guests"
-        placeholderTextColor={colors.secondary}
-      />
-
-      <Text style={styles.label}>Select Time</Text>
-      <View style={styles.options}>
-        {availableSlots.map((slot) => (
-          <TouchableOpacity
-            key={slot}
-            style={[
-              styles.option,
-              timeSlot === slot && styles.selected,
-            ]}
-            onPress={() => {
-              setTimeSlot(slot);
-              setTable('');
-            }}
-          >
-            <Text
-              style={[
-                styles.optionText,
-                timeSlot === slot && styles.selectedText,
-              ]}
-            >
-              {slot}
-            </Text>
-          </TouchableOpacity>
-        ))}
+      <View style={styles.header}>
+        <Text style={styles.brand}>QUICKBITE</Text>
+        <Text style={styles.heading}>Reserve Your Table</Text>
+        <Text style={styles.subtitle}>
+          Choose your preferred date, time and table.
+        </Text>
       </View>
 
-      {availableSlots.length === 0 && (
-        <Text style={styles.warning}>
-          No time slots available for these details.
-        </Text>
-      )}
+      <View style={styles.formCard}>
+        <Text style={styles.sectionTitle}>Booking Details</Text>
 
-      <Text style={styles.label}>Select Table</Text>
-      <View style={styles.options}>
-        {availableTables.map((item) => (
-          <TouchableOpacity
-            key={item.id}
-            style={[
-              styles.option,
-              table === item.id && styles.selected,
-            ]}
-            onPress={() => setTable(item.id)}
-          >
-            <Text
+        <Text style={styles.label}>Date (YYYY-MM-DD)</Text>
+        <TextInput
+          style={styles.input}
+          value={selectedDate}
+          onChangeText={(value) => {
+            setSelectedDate(value);
+            setTimeSlot('');
+            setTable('');
+          }}
+          placeholder="2026-12-25"
+          placeholderTextColor={colors.secondary}
+        />
+
+        <Text style={styles.label}>Number of Guests (1–12)</Text>
+        <TextInput
+          style={styles.input}
+          value={String(partySize)}
+          onChangeText={(value) => {
+            setPartySize(value);
+            setTable('');
+          }}
+          keyboardType="number-pad"
+          placeholder="Enter guests"
+          placeholderTextColor={colors.secondary}
+        />
+
+        <Text style={styles.label}>Select Time</Text>
+        <View style={styles.options}>
+          {availableSlots.map((slot) => (
+            <TouchableOpacity
+              key={slot}
               style={[
-                styles.optionText,
-                table === item.id && styles.selectedText,
+                styles.option,
+                timeSlot === slot && styles.selected,
               ]}
+              onPress={() => {
+                setTimeSlot(slot);
+                setTable('');
+              }}
             >
-              {item.name} ({item.seats} seats)
-            </Text>
-          </TouchableOpacity>
-        ))}
+              <Text
+                style={[
+                  styles.optionText,
+                  timeSlot === slot && styles.selectedText,
+                ]}
+              >
+                {slot}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        {availableSlots.length === 0 && (
+          <Text style={styles.warning}>
+            No time slots available for these details.
+          </Text>
+        )}
+
+        <Text style={styles.label}>Select Table</Text>
+        <View style={styles.options}>
+          {availableTables.map((item) => (
+            <TouchableOpacity
+              key={item.id}
+              style={[
+                styles.option,
+                table === item.id && styles.selected,
+              ]}
+              onPress={() => setTable(item.id)}
+            >
+              <Text
+                style={[
+                  styles.optionText,
+                  table === item.id && styles.selectedText,
+                ]}
+              >
+                {item.name} ({item.seats} seats)
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <Text style={styles.label}>Your Name</Text>
+        <TextInput
+          style={styles.input}
+          value={contactName}
+          onChangeText={setContactName}
+          placeholder="Enter your name"
+          placeholderTextColor={colors.secondary}
+        />
+
+        <Text style={styles.label}>Mobile Number</Text>
+        <TextInput
+          style={styles.input}
+          value={phone}
+          onChangeText={setPhone}
+          keyboardType="phone-pad"
+          maxLength={12}
+          placeholder="03XX-XXXXXXX"
+          placeholderTextColor={colors.secondary}
+        />
+
+        <TouchableOpacity
+          style={styles.bookButton}
+          onPress={handleBooking}
+          activeOpacity={0.85}
+        >
+          <Text style={styles.bookText}>
+            Confirm Reservation
+          </Text>
+        </TouchableOpacity>
       </View>
 
-      <Text style={styles.label}>Your Name</Text>
-      <TextInput
-        style={styles.input}
-        value={contactName}
-        onChangeText={setContactName}
-        placeholder="Enter your name"
-        placeholderTextColor={colors.secondary}
-      />
-
-      <Text style={styles.label}>Mobile Number</Text>
-      <TextInput
-        style={styles.input}
-        value={phone}
-        onChangeText={setPhone}
-        keyboardType="phone-pad"
-        maxLength={12}
-        placeholder="03XX-XXXXXXX"
-        placeholderTextColor={colors.secondary}
-      />
-
-      <TouchableOpacity
-        style={styles.bookButton}
-        onPress={handleBooking}
-      >
-        <Text style={styles.bookText}>
-          Confirm Reservation
-        </Text>
-      </TouchableOpacity>
-
-      <Text style={styles.subheading}>My Reservations</Text>
+      <View style={styles.reservationHeader}>
+        <Text style={styles.subheading}>My Reservations</Text>
+        <View style={styles.countBadge}>
+          <Text style={styles.countText}>
+            {reservations.length}
+          </Text>
+        </View>
+      </View>
 
       {reservations.length === 0 ? (
-        <Text style={styles.empty}>
-          No reservations yet.
-        </Text>
+        <View style={styles.emptyCard}>
+          <Text style={styles.emptyTitle}>No Reservations Yet</Text>
+          <Text style={styles.empty}>
+            Your bookings will appear here.
+          </Text>
+        </View>
       ) : (
         reservations.map((item) => (
-          <View key={item.id} style={styles.card}>
-            <Text style={styles.cardTitle}>
-              {item.tableName}
-            </Text>
+          <View key={item.id} style={styles.reservationCard}>
+            <View style={styles.cardTop}>
+              <Text style={styles.cardTitle}>
+                {item.tableName}
+              </Text>
+              <Text style={styles.status}>
+                {item.status}
+              </Text>
+            </View>
 
-            <Text style={styles.details}>Date: {item.date}</Text>
-            <Text style={styles.details}>Time: {item.time}</Text>
+            <Text style={styles.details}>
+              Date: {item.date}
+            </Text>
+            <Text style={styles.details}>
+              Time: {item.time}
+            </Text>
             <Text style={styles.details}>
               Guests: {item.partySize}
             </Text>
             <Text style={styles.details}>
               Name: {item.contactName}
             </Text>
-            <Text style={styles.details}>
-              Status: {item.status}
-            </Text>
 
             <TouchableOpacity
               style={styles.cancelButton}
-              onPress={() =>
-                Alert.alert(
-                  'Cancel Reservation',
-                  'Do you want to cancel this booking?',
-                  [
-                    { text: 'No', style: 'cancel' },
-                    {
-                      text: 'Yes, Cancel',
-                      style: 'destructive',
-                      onPress: () => cancelReservation(item.id),
-                    },
-                  ]
-                )
-              }
+              onPress={() => handleCancel(item.id)}
             >
               <Text style={styles.cancelText}>
                 Cancel Reservation
@@ -239,19 +270,47 @@ const getStyles = (colors) =>
     },
     content: {
       padding: 18,
-      paddingBottom: 35,
+      paddingBottom: 40,
+    },
+    header: {
+      marginBottom: 20,
+    },
+    brand: {
+      color: ORANGE,
+      fontSize: 13,
+      fontWeight: 'bold',
+      letterSpacing: 2,
+      marginBottom: 7,
     },
     heading: {
-      fontSize: 25,
-      fontWeight: 'bold',
-      color: colors.green,
-      marginBottom: 15,
-    },
-    label: {
-      fontSize: 15,
+      fontSize: 27,
       fontWeight: 'bold',
       color: colors.text,
-      marginTop: 14,
+    },
+    subtitle: {
+      fontSize: 14,
+      color: colors.secondary,
+      marginTop: 5,
+    },
+    formCard: {
+      backgroundColor: colors.card,
+      padding: 17,
+      borderRadius: 15,
+      borderWidth: 1,
+      borderColor: colors.border,
+      elevation: 2,
+    },
+    sectionTitle: {
+      fontSize: 19,
+      fontWeight: 'bold',
+      color: colors.text,
+      marginBottom: 8,
+    },
+    label: {
+      fontSize: 14,
+      fontWeight: 'bold',
+      color: colors.text,
+      marginTop: 16,
       marginBottom: 7,
     },
     input: {
@@ -259,9 +318,9 @@ const getStyles = (colors) =>
       color: colors.text,
       borderWidth: 1,
       borderColor: colors.border,
-      borderRadius: 8,
+      borderRadius: 10,
       padding: 12,
-      fontSize: 16,
+      fontSize: 15,
     },
     options: {
       flexDirection: 'row',
@@ -270,28 +329,31 @@ const getStyles = (colors) =>
     },
     option: {
       backgroundColor: colors.option,
-      padding: 11,
-      borderRadius: 8,
+      paddingVertical: 11,
+      paddingHorizontal: 13,
+      borderRadius: 9,
       marginBottom: 3,
     },
     selected: {
-      backgroundColor: colors.green,
+      backgroundColor: ORANGE,
     },
     optionText: {
       color: colors.text,
+      fontSize: 13,
     },
     selectedText: {
-      color: '#FFFFFF',
+      color: colors.selectedText,
       fontWeight: 'bold',
     },
     warning: {
       color: colors.warning,
       marginTop: 8,
+      fontSize: 13,
     },
     bookButton: {
-      backgroundColor: colors.green,
-      padding: 15,
-      borderRadius: 8,
+      backgroundColor: ORANGE,
+      padding: 16,
+      borderRadius: 11,
       alignItems: 'center',
       marginTop: 25,
     },
@@ -300,41 +362,80 @@ const getStyles = (colors) =>
       fontSize: 16,
       fontWeight: 'bold',
     },
+    reservationHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginTop: 28,
+      marginBottom: 13,
+    },
     subheading: {
       fontSize: 21,
       fontWeight: 'bold',
       color: colors.text,
-      marginTop: 28,
-      marginBottom: 12,
+    },
+    countBadge: {
+      backgroundColor: ORANGE,
+      paddingHorizontal: 10,
+      paddingVertical: 4,
+      borderRadius: 20,
+      marginLeft: 10,
+    },
+    countText: {
+      color: '#FFFFFF',
+      fontWeight: 'bold',
+    },
+    emptyCard: {
+      backgroundColor: colors.card,
+      padding: 22,
+      borderRadius: 13,
+      alignItems: 'center',
+    },
+    emptyTitle: {
+      color: colors.text,
+      fontSize: 16,
+      fontWeight: 'bold',
+      marginBottom: 6,
     },
     empty: {
       color: colors.secondary,
+      textAlign: 'center',
     },
-    card: {
+    reservationCard: {
       backgroundColor: colors.card,
-      padding: 15,
-      borderRadius: 10,
+      padding: 16,
+      borderRadius: 13,
       marginBottom: 12,
-      elevation: 2,
       borderWidth: 1,
       borderColor: colors.border,
+      elevation: 2,
+    },
+    cardTop: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: 8,
     },
     cardTitle: {
       fontSize: 18,
       fontWeight: 'bold',
       color: colors.text,
-      marginBottom: 6,
+    },
+    status: {
+      color: ORANGE,
+      fontWeight: 'bold',
+      fontSize: 12,
     },
     details: {
       color: colors.secondary,
-      marginTop: 3,
+      marginTop: 5,
+      fontSize: 14,
     },
     cancelButton: {
       backgroundColor: colors.cancelBackground,
-      padding: 10,
-      borderRadius: 7,
+      padding: 11,
+      borderRadius: 9,
       alignItems: 'center',
-      marginTop: 12,
+      marginTop: 14,
     },
     cancelText: {
       color: colors.cancelText,

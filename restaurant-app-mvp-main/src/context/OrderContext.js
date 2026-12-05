@@ -1,4 +1,4 @@
-import React, {
+ import React, {
   createContext,
   useContext,
   useState,
@@ -50,23 +50,28 @@ export function OrderProvider({ children }) {
     saveOrders();
   }, [orders, isLoaded]);
 
-  const addOrder = (items, totalPrice) => {
+  const addOrder = (items, totalPrice, customerDetails = {}) => {
     const newOrder = {
       id: Date.now().toString(),
-      items: items.map((item) => ({ ...item })),
+      items: items.map(item => ({ ...item })),
       totalPrice,
       status: 'Pending',
       date: new Date().toLocaleString(),
+
+      customerName: customerDetails.customerName || '',
+      phone: customerDetails.phone || '',
+      orderType: customerDetails.orderType || 'Delivery',
+      address: customerDetails.address || '',
     };
 
-    setOrders((previous) => [...previous, newOrder]);
+    setOrders(previous => [...previous, newOrder]);
 
     return newOrder;
   };
 
   const updateOrderStatus = (id, status) => {
-    setOrders((previous) =>
-      previous.map((order) =>
+    setOrders(previous =>
+      previous.map(order =>
         order.id === id
           ? { ...order, status }
           : order

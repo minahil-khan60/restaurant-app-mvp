@@ -13,20 +13,21 @@ import { menuItems } from '../data/menu';
 import { useOrders } from '../context/OrderContext';
 import { useTheme } from '../context/ThemeContext';
 
+const ORANGE = '#F47721';
+
 export default function DashboardScreen({ navigation }) {
   const { isDarkMode } = useTheme();
   const { orders } = useOrders();
 
   const colors = {
-    background: isDarkMode ? '#121212' : '#F7F7F7',
-    card: isDarkMode ? '#242424' : '#FFFFFF',
-    text: isDarkMode ? '#FFFFFF' : '#222222',
-    secondary: isDarkMode ? '#BBBBBB' : '#666666',
+    background: isDarkMode ? '#121212' : '#FFF8F0',
+    card: isDarkMode ? '#222222' : '#FFFFFF',
+    text: isDarkMode ? '#FFFFFF' : '#29231F',
+    secondary: isDarkMode ? '#BBBBBB' : '#817970',
     input: isDarkMode ? '#333333' : '#FAFAFA',
-    border: isDarkMode ? '#555555' : '#DDDDDD',
-    category: isDarkMode ? '#383838' : '#EEEEEE',
-    orange: '#E85D04',
-    cancel: isDarkMode ? '#FF7777' : '#D00000',
+    border: isDarkMode ? '#383838' : '#F0E6DC',
+    category: isDarkMode ? '#383838' : '#FFF0E5',
+    cancel: '#D94B42',
   };
 
   const styles = getStyles(colors);
@@ -39,7 +40,7 @@ export default function DashboardScreen({ navigation }) {
   const [editingId, setEditingId] = useState(null);
 
   const availableCount = items.filter(
-    (item) => item.isAvailable
+    item => item.isAvailable
   ).length;
 
   const resetForm = () => {
@@ -51,7 +52,11 @@ export default function DashboardScreen({ navigation }) {
   };
 
   const saveItem = () => {
-    if (!name.trim() || !description.trim() || !price.trim()) {
+    if (
+      !name.trim() ||
+      !description.trim() ||
+      !price.trim()
+    ) {
       Alert.alert(
         'Missing Information',
         'Please fill in all fields.'
@@ -70,8 +75,8 @@ export default function DashboardScreen({ navigation }) {
     }
 
     if (editingId !== null) {
-      setItems((previous) =>
-        previous.map((item) =>
+      setItems(previous =>
+        previous.map(item =>
           item.id === editingId
             ? {
                 ...item,
@@ -96,7 +101,7 @@ export default function DashboardScreen({ navigation }) {
         isAvailable: true,
       };
 
-      setItems((previous) => [...previous, newItem]);
+      setItems(previous => [...previous, newItem]);
 
       Alert.alert('Success', 'New menu item added.');
     }
@@ -104,7 +109,7 @@ export default function DashboardScreen({ navigation }) {
     resetForm();
   };
 
-  const editItem = (item) => {
+  const editItem = item => {
     setEditingId(item.id);
     setName(item.name);
     setDescription(item.description);
@@ -112,7 +117,7 @@ export default function DashboardScreen({ navigation }) {
     setCategory(item.category);
   };
 
-  const deleteItem = (id) => {
+  const deleteItem = id => {
     Alert.alert(
       'Delete Item',
       'Are you sure you want to delete this item?',
@@ -122,8 +127,8 @@ export default function DashboardScreen({ navigation }) {
           text: 'Delete',
           style: 'destructive',
           onPress: () => {
-            setItems((previous) =>
-              previous.filter((item) => item.id !== id)
+            setItems(previous =>
+              previous.filter(item => item.id !== id)
             );
 
             if (editingId === id) {
@@ -135,9 +140,9 @@ export default function DashboardScreen({ navigation }) {
     );
   };
 
-  const toggleAvailability = (id) => {
-    setItems((previous) =>
-      previous.map((item) =>
+  const toggleAvailability = id => {
+    setItems(previous =>
+      previous.map(item =>
         item.id === id
           ? { ...item, isAvailable: !item.isAvailable }
           : item
@@ -149,22 +154,31 @@ export default function DashboardScreen({ navigation }) {
     <ScrollView
       style={styles.container}
       contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
     >
-      <Text style={styles.title}>Manager Dashboard</Text>
+      <View style={styles.header}>
+        <Text style={styles.welcome}>QUICKBITE</Text>
+        <Text style={styles.title}>Manager Dashboard</Text>
+        <Text style={styles.subtitle}>
+          Manage your restaurant with ease
+        </Text>
+      </View>
 
-      {/* Dashboard Statistics */}
       <View style={styles.statsRow}>
         <View style={styles.statCard}>
+          <Text style={styles.statEmoji}>🍽️</Text>
           <Text style={styles.statNumber}>{items.length}</Text>
           <Text style={styles.statLabel}>Total Items</Text>
         </View>
 
         <View style={styles.statCard}>
+          <Text style={styles.statEmoji}>✅</Text>
           <Text style={styles.statNumber}>{availableCount}</Text>
           <Text style={styles.statLabel}>Available</Text>
         </View>
 
         <View style={styles.statCard}>
+          <Text style={styles.statEmoji}>📦</Text>
           <Text style={styles.statNumber}>{orders.length}</Text>
           <Text style={styles.statLabel}>Orders</Text>
         </View>
@@ -173,36 +187,47 @@ export default function DashboardScreen({ navigation }) {
       <TouchableOpacity
         style={styles.ordersButton}
         onPress={() => navigation.navigate('Orders')}
+        activeOpacity={0.85}
       >
-        <Text style={styles.buttonText}>
-          Manage Customer Orders ({orders.length})
-        </Text>
+        <Text style={styles.ordersEmoji}>📋</Text>
+        <View style={styles.ordersInfo}>
+          <Text style={styles.ordersTitle}>
+            Manage Customer Orders
+          </Text>
+          <Text style={styles.ordersSubtitle}>
+            View and update customer orders
+          </Text>
+        </View>
+        <Text style={styles.ordersCount}>{orders.length} →</Text>
       </TouchableOpacity>
 
-      {/* Add / Edit Menu Form */}
       <View style={styles.formCard}>
         <Text style={styles.sectionTitle}>
           {editingId !== null
-            ? 'Edit Menu Item'
-            : 'Add New Menu Item'}
+            ? '✏️ Edit Menu Item'
+            : '➕ Add New Menu Item'}
         </Text>
 
+        <Text style={styles.label}>Food Name</Text>
         <TextInput
           style={styles.input}
-          placeholder="Food name"
+          placeholder="Enter food name"
           placeholderTextColor={colors.secondary}
           value={name}
           onChangeText={setName}
         />
 
+        <Text style={styles.label}>Description</Text>
         <TextInput
-          style={styles.input}
-          placeholder="Food description"
+          style={[styles.input, styles.descriptionInput]}
+          placeholder="Enter food description"
           placeholderTextColor={colors.secondary}
           value={description}
           onChangeText={setDescription}
+          multiline
         />
 
+        <Text style={styles.label}>Price</Text>
         <TextInput
           style={styles.input}
           placeholder="Price (Rs.)"
@@ -216,7 +241,7 @@ export default function DashboardScreen({ navigation }) {
 
         <View style={styles.categoryRow}>
           {['Starters', 'Mains', 'Desserts', 'Drinks'].map(
-            (value) => (
+            value => (
               <TouchableOpacity
                 key={value}
                 style={[
@@ -242,9 +267,10 @@ export default function DashboardScreen({ navigation }) {
         <TouchableOpacity
           style={styles.saveButton}
           onPress={saveItem}
+          activeOpacity={0.85}
         >
           <Text style={styles.buttonText}>
-            {editingId !== null ? 'Update Item' : 'Add Item'}
+            {editingId !== null ? 'Update Item' : '+ Add Item'}
           </Text>
         </TouchableOpacity>
 
@@ -253,40 +279,55 @@ export default function DashboardScreen({ navigation }) {
             style={styles.cancelButton}
             onPress={resetForm}
           >
-            <Text style={styles.cancelText}>Cancel Editing</Text>
+            <Text style={styles.cancelText}>
+              Cancel Editing
+            </Text>
           </TouchableOpacity>
         )}
       </View>
 
-      {/* Manage Menu Items */}
-      <Text style={styles.sectionTitle}>Manage Menu Items</Text>
+      <View style={styles.menuHeader}>
+        <Text style={styles.sectionTitle}>
+          Manage Menu Items
+        </Text>
+        <Text style={styles.itemCount}>
+          {items.length} Items
+        </Text>
+      </View>
 
-      {items.map((item) => (
+      {items.map(item => (
         <View key={item.id} style={styles.itemCard}>
-          <Text style={styles.itemName}>{item.name}</Text>
+          <View style={styles.itemTopRow}>
+            <View style={styles.itemNameContainer}>
+              <Text style={styles.itemName}>{item.name}</Text>
+              <Text style={styles.categoryLabel}>
+                {item.category}
+              </Text>
+            </View>
 
-          <Text style={styles.description}>
+            <Text style={styles.price}>
+              Rs. {Number(item.price).toFixed(2)}
+            </Text>
+          </View>
+
+          <Text style={styles.descriptionText}>
             {item.description}
           </Text>
 
-          <Text style={styles.price}>
-            Rs. {Number(item.price).toFixed(2)}
-          </Text>
-
-          <Text style={styles.categoryLabel}>
-            Category: {item.category}
-          </Text>
-
-          <Text
-            style={[
-              styles.availability,
-              item.isAvailable
-                ? styles.available
-                : styles.unavailable,
-            ]}
-          >
-            {item.isAvailable ? 'Available' : 'Unavailable'}
-          </Text>
+          <View style={styles.itemBottomRow}>
+            <Text
+              style={[
+                styles.availability,
+                item.isAvailable
+                  ? styles.available
+                  : styles.unavailable,
+              ]}
+            >
+              {item.isAvailable
+                ? '● Available'
+                : '● Unavailable'}
+            </Text>
+          </View>
 
           <View style={styles.actionRow}>
             <TouchableOpacity
@@ -314,181 +355,273 @@ export default function DashboardScreen({ navigation }) {
           </View>
         </View>
       ))}
+
+      {items.length === 0 && (
+        <Text style={styles.emptyText}>
+          No menu items available. Add your first item above.
+        </Text>
+      )}
     </ScrollView>
   );
 }
 
-const getStyles = (colors) =>
+const getStyles = colors =>
   StyleSheet.create({
     container: {
       flex: 1,
       backgroundColor: colors.background,
     },
     content: {
-      padding: 15,
-      paddingBottom: 30,
+      padding: 17,
+      paddingBottom: 35,
+    },
+    header: {
+      marginBottom: 22,
+    },
+    welcome: {
+      color: ORANGE,
+      fontSize: 12,
+      fontWeight: '900',
+      letterSpacing: 3,
+      marginBottom: 7,
     },
     title: {
       color: colors.text,
-      fontSize: 25,
-      fontWeight: 'bold',
-      marginBottom: 18,
+      fontSize: 27,
+      fontWeight: '900',
+    },
+    subtitle: {
+      color: colors.secondary,
+      fontSize: 13,
+      marginTop: 5,
     },
     statsRow: {
       flexDirection: 'row',
-      gap: 8,
-      marginBottom: 15,
+      gap: 9,
+      marginBottom: 17,
     },
     statCard: {
       flex: 1,
       backgroundColor: colors.card,
       paddingVertical: 16,
-      borderRadius: 10,
+      borderRadius: 17,
       alignItems: 'center',
+      borderWidth: 1,
+      borderColor: colors.border,
       elevation: 2,
+    },
+    statEmoji: {
+      fontSize: 20,
+      marginBottom: 7,
     },
     statNumber: {
       fontSize: 23,
-      fontWeight: 'bold',
-      color: colors.orange,
+      fontWeight: '900',
+      color: ORANGE,
     },
     statLabel: {
       color: colors.secondary,
-      fontSize: 12,
+      fontSize: 11,
       marginTop: 5,
     },
     ordersButton: {
-      backgroundColor: colors.isDarkMode ? '#383838' : '#263238',
-      padding: 15,
-      borderRadius: 10,
+      backgroundColor: ORANGE,
+      padding: 16,
+      borderRadius: 16,
+      flexDirection: 'row',
       alignItems: 'center',
-      marginBottom: 20,
+      marginBottom: 22,
     },
-    buttonText: {
+    ordersEmoji: {
+      fontSize: 25,
+      marginRight: 12,
+    },
+    ordersInfo: {
+      flex: 1,
+    },
+    ordersTitle: {
       color: '#FFFFFF',
-      fontWeight: 'bold',
-      fontSize: 13,
+      fontSize: 15,
+      fontWeight: '900',
+    },
+    ordersSubtitle: {
+      color: '#FFF0E5',
+      fontSize: 11,
+      marginTop: 4,
+    },
+    ordersCount: {
+      color: '#FFFFFF',
+      fontWeight: '900',
+      fontSize: 14,
     },
     formCard: {
       backgroundColor: colors.card,
-      padding: 15,
-      borderRadius: 12,
-      marginBottom: 22,
+      padding: 17,
+      borderRadius: 19,
+      marginBottom: 25,
+      borderWidth: 1,
+      borderColor: colors.border,
       elevation: 2,
     },
     sectionTitle: {
       color: colors.text,
-      fontSize: 20,
-      fontWeight: 'bold',
-      marginBottom: 12,
+      fontSize: 19,
+      fontWeight: '900',
+      marginBottom: 15,
+    },
+    label: {
+      color: colors.text,
+      fontWeight: '700',
+      fontSize: 13,
+      marginBottom: 7,
     },
     input: {
       backgroundColor: colors.input,
       color: colors.text,
       borderColor: colors.border,
       borderWidth: 1,
-      padding: 12,
-      borderRadius: 8,
-      marginBottom: 10,
-      fontSize: 15,
+      padding: 13,
+      borderRadius: 11,
+      marginBottom: 14,
+      fontSize: 14,
     },
-    label: {
-      color: colors.text,
-      fontWeight: '600',
-      marginBottom: 8,
+    descriptionInput: {
+      minHeight: 75,
+      textAlignVertical: 'top',
     },
     categoryRow: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      gap: 7,
-      marginBottom: 15,
+      gap: 8,
+      marginBottom: 17,
     },
     categoryButton: {
       backgroundColor: colors.category,
-      paddingVertical: 9,
-      paddingHorizontal: 10,
-      borderRadius: 7,
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      borderRadius: 10,
     },
     selectedCategory: {
-      backgroundColor: colors.orange,
+      backgroundColor: ORANGE,
     },
     categoryText: {
       color: colors.text,
       fontSize: 12,
+      fontWeight: '600',
     },
     selectedCategoryText: {
       color: '#FFFFFF',
-      fontWeight: 'bold',
+      fontWeight: '900',
     },
     saveButton: {
-      backgroundColor: colors.orange,
-      padding: 14,
-      borderRadius: 8,
+      backgroundColor: ORANGE,
+      padding: 15,
+      borderRadius: 12,
       alignItems: 'center',
+    },
+    buttonText: {
+      color: '#FFFFFF',
+      fontWeight: '900',
+      fontSize: 13,
     },
     cancelButton: {
       alignItems: 'center',
-      padding: 10,
+      padding: 12,
     },
     cancelText: {
       color: colors.cancel,
       fontWeight: 'bold',
     },
+    menuHeader: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+    },
+    itemCount: {
+      color: ORANGE,
+      fontWeight: '800',
+      fontSize: 12,
+    },
     itemCard: {
       backgroundColor: colors.card,
-      padding: 15,
-      borderRadius: 12,
-      marginBottom: 12,
+      padding: 16,
+      borderRadius: 17,
+      marginBottom: 13,
+      borderWidth: 1,
+      borderColor: colors.border,
       elevation: 2,
+    },
+    itemTopRow: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'flex-start',
+    },
+    itemNameContainer: {
+      flex: 1,
+      marginRight: 8,
     },
     itemName: {
       color: colors.text,
-      fontSize: 18,
-      fontWeight: 'bold',
+      fontSize: 17,
+      fontWeight: '900',
     },
-    description: {
-      color: colors.secondary,
+    categoryLabel: {
+      color: ORANGE,
+      fontSize: 11,
+      fontWeight: '700',
       marginTop: 5,
     },
     price: {
-      fontSize: 16,
-      fontWeight: 'bold',
-      color: colors.orange,
-      marginTop: 7,
+      fontSize: 15,
+      fontWeight: '900',
+      color: ORANGE,
     },
-    categoryLabel: {
+    descriptionText: {
       color: colors.secondary,
-      marginTop: 5,
+      marginTop: 10,
+      fontSize: 13,
+      lineHeight: 19,
+    },
+    itemBottomRow: {
+      marginTop: 12,
     },
     availability: {
-      fontWeight: 'bold',
-      marginTop: 7,
+      fontWeight: '800',
+      fontSize: 12,
     },
     available: {
-      color: '#228B22',
+      color: '#35A66B',
     },
     unavailable: {
-      color: '#FF5252',
+      color: '#E05252',
     },
     actionRow: {
       flexDirection: 'row',
       flexWrap: 'wrap',
       gap: 8,
-      marginTop: 12,
+      marginTop: 14,
     },
     editButton: {
       backgroundColor: '#1976D2',
-      padding: 10,
-      borderRadius: 7,
+      paddingVertical: 10,
+      paddingHorizontal: 17,
+      borderRadius: 9,
     },
     toggleButton: {
       backgroundColor: '#555555',
-      padding: 10,
-      borderRadius: 7,
+      paddingVertical: 10,
+      paddingHorizontal: 15,
+      borderRadius: 9,
     },
     deleteButton: {
-      backgroundColor: '#D00000',
-      padding: 10,
-      borderRadius: 7,
+      backgroundColor: '#D94B42',
+      paddingVertical: 10,
+      paddingHorizontal: 15,
+      borderRadius: 9,
+    },
+    emptyText: {
+      color: colors.secondary,
+      textAlign: 'center',
+      padding: 20,
     },
   });
