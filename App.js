@@ -1,4 +1,4 @@
-import 'react-native-gesture-handler'; 
+import 'react-native-gesture-handler';
 import React from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
@@ -24,46 +24,115 @@ import { ProfileProvider } from './src/context/ProfileContext';
 
 const Stack = createNativeStackNavigator();
 
+const COLORS = {
+  orange: '#F47721',
+  lightBackground: '#FFF8F0',
+  darkBackground: '#121212',
+  white: '#FFFFFF',
+  darkCard: '#242424',
+  darkText: '#25211E',
+  grey: '#DDDDDD',
+};
+
 function AppNavigator() {
   const { isDarkMode } = useTheme();
 
+  const baseTheme = isDarkMode ? DarkTheme : DefaultTheme;
+
   const navigationTheme = {
-    ...(isDarkMode ? DarkTheme : DefaultTheme),
+    ...baseTheme,
     colors: {
-      ...(isDarkMode ? DarkTheme : DefaultTheme).colors,
-      background: isDarkMode ? '#121212' : '#F5F5F5',
-      card: isDarkMode ? '#242424' : '#FFFFFF',
-      text: isDarkMode ? '#FFFFFF' : '#222222',
-      border: isDarkMode ? '#383838' : '#DDDDDD',
-      primary: '#2E7D32',
+      ...baseTheme.colors,
+      primary: COLORS.orange,
+      background: isDarkMode
+        ? COLORS.darkBackground
+        : COLORS.lightBackground,
+      card: isDarkMode ? COLORS.darkCard : COLORS.white,
+      text: isDarkMode ? COLORS.white : COLORS.darkText,
+      border: isDarkMode ? '#383838' : '#EFE5DA',
+      notification: COLORS.orange,
     },
   };
 
   return (
     <NavigationContainer theme={navigationTheme}>
       <StatusBar style={isDarkMode ? 'light' : 'dark'} />
+
       <Stack.Navigator
         initialRouteName="Login"
         screenOptions={{
           headerStyle: {
-            backgroundColor: isDarkMode ? '#242424' : '#FFFFFF',
+            backgroundColor: isDarkMode
+              ? COLORS.darkCard
+              : COLORS.white,
           },
-          headerTintColor: isDarkMode ? '#FFFFFF' : '#222222',
-          headerTitleStyle: { fontWeight: 'bold' },
+
+          headerTintColor: isDarkMode
+            ? COLORS.white
+            : COLORS.darkText,
+
+          headerTitleStyle: {
+            fontWeight: 'bold',
+          },
+
           headerShadowVisible: false,
+
           contentStyle: {
-            backgroundColor: isDarkMode ? '#121212' : '#F5F5F5',
+            backgroundColor: isDarkMode
+              ? COLORS.darkBackground
+              : COLORS.lightBackground,
           },
+
+          headerBackTitleVisible: false,
         }}
       >
-        <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
-        <Stack.Screen name="Menu" component={MenuScreen} options={{ title: 'Restaurant Menu' }} />
-        <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'My Profile' }} />
-        <Stack.Screen name="Cart" component={CartScreen} options={{ title: 'My Cart' }} />
-        <Stack.Screen name="Dashboard" component={DashboardScreen} options={{ title: 'Manager Dashboard' }} />
-        <Stack.Screen name="Orders" component={OrdersScreen} options={{ title: 'Manage Orders' }} />
-        <Stack.Screen name="OrderHistory" component={OrderHistoryScreen} options={{ title: 'My Order History' }} />
-        <Stack.Screen name="Reservation" component={ReservationScreen} options={{ title: 'Table Reservation' }} />
+        <Stack.Screen
+          name="Login"
+          component={LoginScreen}
+          options={{ headerShown: false }}
+        />
+
+        <Stack.Screen
+          name="Menu"
+          component={MenuScreen}
+          options={{ title: 'Quick Bite' }}
+        />
+
+        <Stack.Screen
+          name="Profile"
+          component={ProfileScreen}
+          options={{ title: 'My Profile' }}
+        />
+
+        <Stack.Screen
+          name="Cart"
+          component={CartScreen}
+          options={{ title: 'My Cart' }}
+        />
+
+        <Stack.Screen
+          name="Dashboard"
+          component={DashboardScreen}
+          options={{ title: 'Manager Dashboard' }}
+        />
+
+        <Stack.Screen
+          name="Orders"
+          component={OrdersScreen}
+          options={{ title: 'Manage Orders' }}
+        />
+
+        <Stack.Screen
+          name="OrderHistory"
+          component={OrderHistoryScreen}
+          options={{ title: 'My Order History' }}
+        />
+
+        <Stack.Screen
+          name="Reservation"
+          component={ReservationScreen}
+          options={{ title: 'Table Reservation' }}
+        />
       </Stack.Navigator>
     </NavigationContainer>
   );

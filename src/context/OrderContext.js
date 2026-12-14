@@ -50,11 +50,20 @@ export function OrderProvider({ children }) {
     saveOrders();
   }, [orders, isLoaded]);
 
-  const addOrder = (items, totalPrice) => {
+  const addOrder = (
+    items,
+    totalPrice,
+    paymentMethod = 'Cash on Delivery',
+    paymentStatus = 'Pending',
+    phoneNumber = ''
+  ) => {
     const newOrder = {
       id: Date.now().toString(),
       items: items.map((item) => ({ ...item })),
       totalPrice,
+      paymentMethod,
+      paymentStatus,
+      phoneNumber,
       status: 'Pending',
       date: new Date().toLocaleString(),
     };
